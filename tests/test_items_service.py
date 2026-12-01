@@ -1,4 +1,6 @@
+import tempfile
 import unittest
+from pathlib import Path
 
 from app.services.items_service import ItemsService
 
@@ -54,6 +56,29 @@ class ItemsServiceTestCase(unittest.TestCase):
         self.assertTrue(self.service.delete_item(2))
         self.assertIsNone(self.service.get_item_by_id(2))
         self.assertFalse(self.service.delete_item(999))
+
+    def test_json_persistence_create_update_and_delete(self):
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            storage_file = Path(tmp_dir) / "items.json"
+            service_a = ItemsService(storage_path=storage_file)
+            created = service_a.create_item(name="Saved Item", category="storage")
+
+            service_b = ItemsService(storage_path=storage_file)
+            restored = service_b.get_item_by_id(created["id"])
+            self.assertIsNotNone(restored)
+            self.assertEqual(restored["name"], "Saved Item")
+
+            service_b.update_item(
+                created["id"], name="Updated Saved Item", category="storage"
+            )
+            service_c = ItemsService(storage_path=storage_file)
+            self.assertEqual(
+                service_c.get_item_by_id(created["id"])["name"], "Updated Saved Item"
+            )
+
+            self.assertTrue(service_c.delete_item(created["id"]))
+            service_d = ItemsService(storage_path=storage_file)
+            self.assertIsNone(service_d.get_item_by_id(created["id"]))
 
 
 if __name__ == "__main__":

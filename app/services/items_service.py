@@ -1,18 +1,31 @@
-from typing import Any, Dict, List, Optional
+import json
+from pathlib import Path
+from typing import Any, Dict, List, Optional, Union
 
 from app.models.item import Item
 
 
 class ItemsService:
-    def __init__(self, initial_items: Optional[List[Dict[str, Any]]] = None) -> None:
-        raw_items = (
-            initial_items
-            if initial_items is not None
-            else [
+    def __init__(
+        self,
+        initial_items: Optional[List[Dict[str, Any]]] = None,
+        storage_path: Optional[Union[str, Path]] = None,
+    ) -> None:
+        self._storage_path: Optional[Path] = (
+            Path(storage_path) if storage_path is not None else None
+        )
+
+        if self._storage_path is not None and self._storage_path.exists():
+            loaded = json.loads(self._storage_path.read_text(encoding="utf-8"))
+            raw_items = loaded if isinstance(loaded, list) else []
+        elif initial_items is not None:
+            raw_items = initial_items
+        else:
+            raw_items = [
                 {"id": 1, "name": "Clean Architecture Guide", "category": "backend"},
                 {"id": 2, "name": "Async API Design", "category": "python"},
             ]
-        )
+
         self._items: List[Item] = [
             Item(
                 id=int(item["id"]),
@@ -21,6 +34,19 @@ class ItemsService:
             )
             for item in raw_items
         ]
+
+        if self._storage_path is not None and not self._storage_path.exists():
+            self._persist()
+
+    def _persist(self) -> None:
+        if self._storage_path is None:
+            return
+        self._storage_path.parent.mkdir(parents=True, exist_ok=True)
+        payload = [item.to_dict() for item in self._items]
+        self._storage_path.write_text(
+            json.dumps(payload, ensure_ascii=False, indent=2),
+            encoding="utf-8",
+        )
 
     def list_items(
         self, category: Optional[str] = None, q: Optional[str] = None
@@ -58,6 +84,7 @@ class ItemsService:
         next_id = max((item.id for item in self._items), default=0) + 1
         new_item = Item(id=next_id, name=name, category=category)
         self._items.append(new_item)
+        self._persist()
         return new_item.to_dict()
 
     def update_item(self, item_id: int, name: str, category: str) -> Optional[Dict[str, Any]]:
@@ -65,6 +92,7 @@ class ItemsService:
             if item.id == item_id:
                 updated_item = Item(id=item.id, name=name, category=category)
                 self._items[index] = updated_item
+                self._persist()
                 return updated_item.to_dict()
         return None
 
@@ -72,6 +100,7 @@ class ItemsService:
         for index, item in enumerate(self._items):
             if item.id == item_id:
                 del self._items[index]
+                self._persist()
                 return True
         return False
 
