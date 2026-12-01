@@ -1,0 +1,31 @@
+import unittest
+
+from app.services.items_service import ItemsService
+
+
+class ItemsServiceTestCase(unittest.TestCase):
+    def setUp(self):
+        self.service = ItemsService()
+
+    def test_list_items_returns_initial_items(self):
+        items = self.service.list_items()
+        self.assertEqual(len(items), 2)
+        self.assertEqual(items[0]["id"], 1)
+
+    def test_get_item_by_id_found(self):
+        item = self.service.get_item_by_id(2)
+        self.assertIsNotNone(item)
+        self.assertEqual(item["name"], "Async API Design")
+
+    def test_get_item_by_id_not_found(self):
+        self.assertIsNone(self.service.get_item_by_id(999))
+
+    def test_create_item_assigns_next_id(self):
+        created = self.service.create_item(name="Termux Workflow", category="devops")
+        self.assertEqual(created["id"], 3)
+        self.assertEqual(created["name"], "Termux Workflow")
+        self.assertEqual(len(self.service.list_items()), 3)
+
+
+if __name__ == "__main__":
+    unittest.main()
