@@ -18,8 +18,8 @@ class APIRoutesTestCase(unittest.TestCase):
         response = self.client.get("/items")
         self.assertEqual(response.status_code, 200)
         data = response.json()
-        self.assertEqual(data["count"], 2)
-        self.assertEqual(len(data["items"]), 2)
+        self.assertGreaterEqual(data["count"], 2)
+        self.assertGreaterEqual(len(data["items"]), 2)
 
     def test_get_existing_item(self):
         response = self.client.get("/items/1")
@@ -29,6 +29,23 @@ class APIRoutesTestCase(unittest.TestCase):
     def test_get_missing_item_returns_404(self):
         response = self.client.get("/items/999")
         self.assertEqual(response.status_code, 404)
+
+    def test_create_item_and_fetch(self):
+        payload = {"name": "New Architecture Note", "category": "architecture"}
+        create_resp = self.client.post("/items", json=payload)
+        self.assertEqual(create_resp.status_code, 201)
+        created = create_resp.json()
+        self.assertEqual(created["name"], "New Architecture Note")
+        self.assertEqual(created["category"], "architecture")
+        self.assertIn("id", created)
+
+        fetch_resp = self.client.get(f"/items/{created['id']}")
+        self.assertEqual(fetch_resp.status_code, 200)
+        self.assertEqual(fetch_resp.json()["id"], created["id"])
+
+    def test_create_item_invalid_payload_returns_400(self):
+        response = self.client.post("/items", json={"name": ""})
+        self.assertEqual(response.status_code, 400)
 
 
 if __name__ == "__main__":

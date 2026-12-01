@@ -1,3 +1,5 @@
+import json
+
 from starlette.exceptions import HTTPException
 from starlette.responses import JSONResponse
 from starlette.routing import Route
@@ -18,7 +20,29 @@ async def get_item(request):
     return JSONResponse(item)
 
 
+async def create_item(request):
+    try:
+        payload = await request.json()
+    except json.JSONDecodeError:
+        raise HTTPException(status_code=400, detail="Invalid JSON payload")
+
+    if not isinstance(payload, dict):
+        raise HTTPException(status_code=400, detail="Payload must be a JSON object")
+
+    name = payload.get("name")
+    category = payload.get("category")
+
+    if not isinstance(name, str) or not name.strip():
+        raise HTTPException(status_code=400, detail="Field 'name' must be a non-empty string")
+    if not isinstance(category, str) or not category.strip():
+        raise HTTPException(status_code=400, detail="Field 'category' must be a non-empty string")
+
+    created = items_service.create_item(name=name.strip(), category=category.strip())
+    return JSONResponse(created, status_code=201)
+
+
 routes = [
     Route("/items", list_items, methods=["GET"]),
+    Route("/items", create_item, methods=["POST"]),
     Route("/items/{item_id:int}", get_item, methods=["GET"]),
 ]
