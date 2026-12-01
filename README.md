@@ -1,33 +1,25 @@
 # PyForge API
 
-A professional Python backend API project.
+A clean, modular Python backend API built with **Starlette** and **Uvicorn**, developed on Android via **Termux** and tested with `unittest` and **GitHub Actions**.
 
-## Overview
+## Endpoints
 
-PyForge API is an open-source backend
-engineering project built with Python.
+- `GET /` - Root status endpoint
+- `GET /health` - Service health check
+- `GET /items` - List items (optional `?category=` filter)
+- `POST /items` - Create a new item
+- `GET /items/{item_id}` - Retrieve item by ID
+- `PUT /items/{item_id}` - Update item by ID
+- `DELETE /items/{item_id}` - Delete item by ID
 
-## Goals
+## Run Tests
 
-- Clean Architecture
-- RESTful API
-- Secure Authentication
-- Automated Testing
-- Professional Documentation
-- CI/CD Integration
+```bash
+python -m unittest discover -s tests -v
+```
 
-## Technology Stack
+## Run Server
 
-- Python
-- FastAPI
-- PostgreSQL
-- Pytest
-- GitHub Actions
-
-## Project Status
-
-Early Development - v0.1.0
-
-## Author
-
-Mushtaq Alfaqih
+```bash
+uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+```
