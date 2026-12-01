@@ -105,4 +105,7 @@ class ItemsService:
         return False
 
 
-items_service = ItemsService()
+import os
+
+
+items_service = ItemsService(storage_path=os.getenv("PYFORGE_DATA_FILE"))
