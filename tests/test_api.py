@@ -43,6 +43,10 @@ class APIRoutesTestCase(unittest.TestCase):
     def test_get_missing_item_returns_404(self):
         response = self.client.get("/items/999")
         self.assertEqual(response.status_code, 404)
+        body = response.json()
+        self.assertIn("error", body)
+        self.assertEqual(body["error"]["status_code"], 404)
+        self.assertEqual(body["error"]["detail"], "Not found")
 
     def test_create_item_and_fetch(self):
         payload = {"name": "New Architecture Note", "category": "architecture"}
@@ -60,6 +64,9 @@ class APIRoutesTestCase(unittest.TestCase):
     def test_create_item_invalid_payload_returns_400(self):
         response = self.client.post("/items", json={"name": ""})
         self.assertEqual(response.status_code, 400)
+        body = response.json()
+        self.assertIn("error", body)
+        self.assertEqual(body["error"]["status_code"], 400)
 
     def test_update_item_success_not_found_and_invalid(self):
         created = self.client.post(
@@ -80,12 +87,14 @@ class APIRoutesTestCase(unittest.TestCase):
             json={"name": "Missing", "category": "none"},
         )
         self.assertEqual(missing_resp.status_code, 404)
+        self.assertEqual(missing_resp.json()["error"]["status_code"], 404)
 
         invalid_resp = self.client.put(
             f"/items/{item_id}",
             json={"name": "   ", "category": "architecture"},
         )
         self.assertEqual(invalid_resp.status_code, 400)
+        self.assertEqual(invalid_resp.json()["error"]["status_code"], 400)
 
     def test_delete_item_and_missing_returns_404(self):
         created = self.client.post(
@@ -96,9 +105,11 @@ class APIRoutesTestCase(unittest.TestCase):
 
         get_after_delete = self.client.get(f"/items/{created['id']}")
         self.assertEqual(get_after_delete.status_code, 404)
+        self.assertEqual(get_after_delete.json()["error"]["status_code"], 404)
 
         missing_delete = self.client.delete("/items/99999")
         self.assertEqual(missing_delete.status_code, 404)
+        self.assertEqual(missing_delete.json()["error"]["status_code"], 404)
 
 
 if __name__ == "__main__":
