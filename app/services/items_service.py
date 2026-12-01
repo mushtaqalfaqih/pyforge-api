@@ -37,5 +37,12 @@ class ItemsService:
         self._items.append(new_item)
         return new_item.to_dict()
 
+    def delete_item(self, item_id: int) -> bool:
+        for index, item in enumerate(self._items):
+            if item.id == item_id:
+                del self._items[index]
+                return True
+        return False
+
 
 items_service = ItemsService()

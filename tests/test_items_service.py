@@ -26,6 +26,11 @@ class ItemsServiceTestCase(unittest.TestCase):
         self.assertEqual(created["name"], "Termux Workflow")
         self.assertEqual(len(self.service.list_items()), 3)
 
+    def test_delete_item_found_and_missing(self):
+        self.assertTrue(self.service.delete_item(2))
+        self.assertIsNone(self.service.get_item_by_id(2))
+        self.assertFalse(self.service.delete_item(999))
+
 
 if __name__ == "__main__":
     unittest.main()

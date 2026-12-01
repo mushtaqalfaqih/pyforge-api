@@ -1,7 +1,7 @@
 import json
 
 from starlette.exceptions import HTTPException
-from starlette.responses import JSONResponse
+from starlette.responses import JSONResponse, Response
 from starlette.routing import Route
 
 from app.services.items_service import items_service
@@ -41,8 +41,17 @@ async def create_item(request):
     return JSONResponse(created, status_code=201)
 
 
+async def delete_item(request):
+    item_id = request.path_params["item_id"]
+    deleted = items_service.delete_item(item_id)
+    if not deleted:
+        raise HTTPException(status_code=404, detail="Item not found")
+    return Response(status_code=204)
+
+
 routes = [
     Route("/items", list_items, methods=["GET"]),
     Route("/items", create_item, methods=["POST"]),
     Route("/items/{item_id:int}", get_item, methods=["GET"]),
+    Route("/items/{item_id:int}", delete_item, methods=["DELETE"]),
 ]

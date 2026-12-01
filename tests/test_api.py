@@ -47,6 +47,19 @@ class APIRoutesTestCase(unittest.TestCase):
         response = self.client.post("/items", json={"name": ""})
         self.assertEqual(response.status_code, 400)
 
+    def test_delete_item_and_missing_returns_404(self):
+        created = self.client.post(
+            "/items", json={"name": "Temporary Item", "category": "temp"}
+        ).json()
+        delete_resp = self.client.delete(f"/items/{created['id']}")
+        self.assertEqual(delete_resp.status_code, 204)
+
+        get_after_delete = self.client.get(f"/items/{created['id']}")
+        self.assertEqual(get_after_delete.status_code, 404)
+
+        missing_delete = self.client.delete("/items/99999")
+        self.assertEqual(missing_delete.status_code, 404)
+
 
 if __name__ == "__main__":
     unittest.main()
