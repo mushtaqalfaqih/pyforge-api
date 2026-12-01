@@ -81,5 +81,13 @@ class ItemsServiceTestCase(unittest.TestCase):
             self.assertIsNone(service_d.get_item_by_id(created["id"]))
 
 
+    def test_list_items_sorting_and_pagination(self):
+        desc_ids = [item["id"] for item in self.service.list_items(sort_by="id", order="desc")]
+        self.assertEqual(desc_ids, [2, 1])
+
+        paginated = self.service.list_items(sort_by="id", order="desc", offset=1, limit=1)
+        self.assertEqual([item["id"] for item in paginated], [1])
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -7,10 +7,40 @@ from starlette.routing import Route
 from app.services.items_service import items_service
 
 
+def _parse_optional_int(raw_value, field_name: str):
+    if raw_value is None:
+        return None
+    try:
+        return int(raw_value)
+    except ValueError as exc:
+        raise HTTPException(
+            status_code=400, detail=f"Query parameter '{field_name}' must be an integer"
+        ) from exc
+
+
 async def list_items(request):
     category = request.query_params.get("category")
     q = request.query_params.get("q")
-    items = items_service.list_items(category=category, q=q)
+    sort_by = request.query_params.get("sort_by", "id")
+    order = request.query_params.get("order", "asc")
+    offset_raw = request.query_params.get("offset", "0")
+    limit_raw = request.query_params.get("limit")
+
+    offset = _parse_optional_int(offset_raw, "offset")
+    limit = _parse_optional_int(limit_raw, "limit")
+
+    try:
+        items = items_service.list_items(
+            category=category,
+            q=q,
+            sort_by=sort_by,
+            order=order,
+            offset=offset,
+            limit=limit,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
     return JSONResponse({"items": items, "count": len(items)})
 
 

@@ -112,5 +112,19 @@ class APIRoutesTestCase(unittest.TestCase):
         self.assertEqual(missing_delete.json()["error"]["status_code"], 404)
 
 
+    def test_list_items_sorting_pagination_and_invalid_params(self):
+        resp = self.client.get("/items", params={"sort_by": "id", "order": "desc", "limit": 1})
+        self.assertEqual(resp.status_code, 200)
+        body = resp.json()
+        self.assertEqual(body["count"], 1)
+        all_items = self.client.get("/items").json()["items"]
+        expected_max_id = max(item["id"] for item in all_items)
+        self.assertEqual(body["items"][0]["id"], expected_max_id)
+
+        bad_resp = self.client.get("/items", params={"order": "invalid"})
+        self.assertEqual(bad_resp.status_code, 400)
+        self.assertEqual(bad_resp.json()["error"]["status_code"], 400)
+
+
 if __name__ == "__main__":
     unittest.main()

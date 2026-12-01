@@ -49,9 +49,29 @@ class ItemsService:
         )
 
     def list_items(
-        self, category: Optional[str] = None, q: Optional[str] = None
+        self,
+        category: Optional[str] = None,
+        q: Optional[str] = None,
+        sort_by: str = "id",
+        order: str = "asc",
+        offset: int = 0,
+        limit: Optional[int] = None,
     ) -> List[Dict[str, Any]]:
-        results = self._items
+        allowed_sort_fields = {"id", "name", "category"}
+        if sort_by not in allowed_sort_fields:
+            raise ValueError(f"Invalid sort_by field: {sort_by}")
+
+        normalized_order = order.strip().lower()
+        if normalized_order not in {"asc", "desc"}:
+            raise ValueError(f"Invalid order direction: {order}")
+
+        if offset < 0:
+            raise ValueError("offset must be a non-negative integer")
+
+        if limit is not None and limit < 1:
+            raise ValueError("limit must be a positive integer")
+
+        results = list(self._items)
 
         if category is not None:
             normalized_category = category.strip().lower()
@@ -71,6 +91,19 @@ class ItemsService:
                     if normalized_q in item.name.lower()
                     or normalized_q in item.category.lower()
                 ]
+
+        reverse = normalized_order == "desc"
+        if sort_by == "id":
+            results.sort(key=lambda item: item.id, reverse=reverse)
+        elif sort_by == "name":
+            results.sort(key=lambda item: item.name.lower(), reverse=reverse)
+        elif sort_by == "category":
+            results.sort(key=lambda item: item.category.lower(), reverse=reverse)
+
+        if offset:
+            results = results[offset:]
+        if limit is not None:
+            results = results[:limit]
 
         return [item.to_dict() for item in results]
 
