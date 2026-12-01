@@ -22,17 +22,31 @@ class ItemsService:
             for item in raw_items
         ]
 
-    def list_items(self, category: Optional[str] = None) -> List[Dict[str, Any]]:
-        if category is None:
-            return [item.to_dict() for item in self._items]
-        normalized = category.strip().lower()
-        if not normalized:
-            return [item.to_dict() for item in self._items]
-        return [
-            item.to_dict()
-            for item in self._items
-            if item.category.lower() == normalized
-        ]
+    def list_items(
+        self, category: Optional[str] = None, q: Optional[str] = None
+    ) -> List[Dict[str, Any]]:
+        results = self._items
+
+        if category is not None:
+            normalized_category = category.strip().lower()
+            if normalized_category:
+                results = [
+                    item
+                    for item in results
+                    if item.category.lower() == normalized_category
+                ]
+
+        if q is not None:
+            normalized_q = q.strip().lower()
+            if normalized_q:
+                results = [
+                    item
+                    for item in results
+                    if normalized_q in item.name.lower()
+                    or normalized_q in item.category.lower()
+                ]
+
+        return [item.to_dict() for item in results]
 
     def get_item_by_id(self, item_id: int) -> Optional[Dict[str, Any]]:
         for item in self._items:

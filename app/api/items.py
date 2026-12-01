@@ -9,7 +9,8 @@ from app.services.items_service import items_service
 
 async def list_items(request):
     category = request.query_params.get("category")
-    items = items_service.list_items(category=category)
+    q = request.query_params.get("q")
+    items = items_service.list_items(category=category, q=q)
     return JSONResponse({"items": items, "count": len(items)})
 
 

@@ -28,6 +28,13 @@ class APIRoutesTestCase(unittest.TestCase):
         self.assertEqual(data["count"], 1)
         self.assertEqual(data["items"][0]["category"], "python")
 
+    def test_list_items_search_by_query(self):
+        response = self.client.get("/items", params={"q": "Async"})
+        self.assertEqual(response.status_code, 200)
+        data = response.json()
+        self.assertEqual(data["count"], 1)
+        self.assertEqual(data["items"][0]["id"], 2)
+
     def test_get_existing_item(self):
         response = self.client.get("/items/1")
         self.assertEqual(response.status_code, 200)
