@@ -1,4 +1,7 @@
-from app.api.health import routes
+from app.api.health import routes as health_routes
+from app.api.items import routes as item_routes
+
+routes = [*health_routes, *item_routes]
 
 try:
     from fastapi import FastAPI
