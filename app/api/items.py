@@ -41,6 +41,32 @@ async def create_item(request):
     return JSONResponse(created, status_code=201)
 
 
+async def update_item(request):
+    item_id = request.path_params["item_id"]
+    try:
+        payload = await request.json()
+    except json.JSONDecodeError:
+        raise HTTPException(status_code=400, detail="Invalid JSON payload")
+
+    if not isinstance(payload, dict):
+        raise HTTPException(status_code=400, detail="Payload must be a JSON object")
+
+    name = payload.get("name")
+    category = payload.get("category")
+
+    if not isinstance(name, str) or not name.strip():
+        raise HTTPException(status_code=400, detail="Field 'name' must be a non-empty string")
+    if not isinstance(category, str) or not category.strip():
+        raise HTTPException(status_code=400, detail="Field 'category' must be a non-empty string")
+
+    updated = items_service.update_item(
+        item_id=item_id, name=name.strip(), category=category.strip()
+    )
+    if updated is None:
+        raise HTTPException(status_code=404, detail="Item not found")
+    return JSONResponse(updated)
+
+
 async def delete_item(request):
     item_id = request.path_params["item_id"]
     deleted = items_service.delete_item(item_id)
@@ -53,5 +79,6 @@ routes = [
     Route("/items", list_items, methods=["GET"]),
     Route("/items", create_item, methods=["POST"]),
     Route("/items/{item_id:int}", get_item, methods=["GET"]),
+    Route("/items/{item_id:int}", update_item, methods=["PUT"]),
     Route("/items/{item_id:int}", delete_item, methods=["DELETE"]),
 ]

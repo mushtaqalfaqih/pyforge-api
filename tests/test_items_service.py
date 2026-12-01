@@ -26,6 +26,16 @@ class ItemsServiceTestCase(unittest.TestCase):
         self.assertEqual(created["name"], "Termux Workflow")
         self.assertEqual(len(self.service.list_items()), 3)
 
+    def test_update_item_found_and_missing(self):
+        updated = self.service.update_item(2, name="Async API v2", category="backend")
+        self.assertIsNotNone(updated)
+        self.assertEqual(updated["id"], 2)
+        self.assertEqual(updated["name"], "Async API v2")
+        self.assertEqual(updated["category"], "backend")
+
+        missing = self.service.update_item(999, name="Ghost", category="none")
+        self.assertIsNone(missing)
+
     def test_delete_item_found_and_missing(self):
         self.assertTrue(self.service.delete_item(2))
         self.assertIsNone(self.service.get_item_by_id(2))

@@ -47,6 +47,32 @@ class APIRoutesTestCase(unittest.TestCase):
         response = self.client.post("/items", json={"name": ""})
         self.assertEqual(response.status_code, 400)
 
+    def test_update_item_success_not_found_and_invalid(self):
+        created = self.client.post(
+            "/items", json={"name": "Draft Item", "category": "draft"}
+        ).json()
+        item_id = created["id"]
+
+        update_resp = self.client.put(
+            f"/items/{item_id}",
+            json={"name": "Published Item", "category": "architecture"},
+        )
+        self.assertEqual(update_resp.status_code, 200)
+        self.assertEqual(update_resp.json()["name"], "Published Item")
+        self.assertEqual(update_resp.json()["category"], "architecture")
+
+        missing_resp = self.client.put(
+            "/items/99999",
+            json={"name": "Missing", "category": "none"},
+        )
+        self.assertEqual(missing_resp.status_code, 404)
+
+        invalid_resp = self.client.put(
+            f"/items/{item_id}",
+            json={"name": "   ", "category": "architecture"},
+        )
+        self.assertEqual(invalid_resp.status_code, 400)
+
     def test_delete_item_and_missing_returns_404(self):
         created = self.client.post(
             "/items", json={"name": "Temporary Item", "category": "temp"}
