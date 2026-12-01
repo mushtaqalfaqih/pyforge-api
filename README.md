@@ -6,7 +6,7 @@ A clean, modular Python backend API built with **Starlette** and **Uvicorn**, de
 
 - `GET /` - Root status endpoint
 - `GET /health` - Service health check
-- `GET /items` - List items (optional `?category=` and `?q=` filters)
+- `GET /items` - List items (optional `?category=`, `?q=`, `?sort_by=`, `?order=`, `?offset=`, `?limit=`)
 - `POST /items` - Create a new item
 - `GET /items/{item_id}` - Retrieve item by ID
 - `PUT /items/{item_id}` - Update item by ID
