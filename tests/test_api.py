@@ -21,6 +21,13 @@ class APIRoutesTestCase(unittest.TestCase):
         self.assertGreaterEqual(data["count"], 2)
         self.assertGreaterEqual(len(data["items"]), 2)
 
+    def test_list_items_filter_by_category(self):
+        response = self.client.get("/items", params={"category": "python"})
+        self.assertEqual(response.status_code, 200)
+        data = response.json()
+        self.assertEqual(data["count"], 1)
+        self.assertEqual(data["items"][0]["category"], "python")
+
     def test_get_existing_item(self):
         response = self.client.get("/items/1")
         self.assertEqual(response.status_code, 200)

@@ -12,6 +12,11 @@ class ItemsServiceTestCase(unittest.TestCase):
         self.assertEqual(len(items), 2)
         self.assertEqual(items[0]["id"], 1)
 
+    def test_list_items_filters_by_category(self):
+        filtered = self.service.list_items(category="PYTHON")
+        self.assertEqual(len(filtered), 1)
+        self.assertEqual(filtered[0]["id"], 2)
+
     def test_get_item_by_id_found(self):
         item = self.service.get_item_by_id(2)
         self.assertIsNotNone(item)
