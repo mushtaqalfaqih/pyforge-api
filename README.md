@@ -1,242 +1,229 @@
-PyForge API
+<div align="center">
 
-<p align="center">
-  <strong>A Modular, Test-Driven Python Backend API</strong>
-  <br />
-  Built with Starlette & Uvicorn. Engineered on Android using Termux.
-</p><p align="center">
-  <a href="https://github.com/mushtaqalfaqih/pyforge-api/actions">
-    <img src="https://img.shields.io/github/actions/workflow/status/mushtaqalfaqih/pyforge-api/ci.yml?branch=main&style=for-the-badge&label=CI" alt="CI Status" />
-  </a>
-  <img src="https://img.shields.io/badge/Python-3.14-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python" />
-  <img src="https://img.shields.io/badge/Starlette-ASGI-009688?style=for-the-badge" alt="Starlette" />
-  <img src="https://img.shields.io/badge/Uvicorn-ASGI_Server-499848?style=for-the-badge" alt="Uvicorn" />
-  <img src="https://img.shields.io/badge/Tests-21_Passed-2ea44f?style=for-the-badge" alt="Tests" />
-  <img src="https://img.shields.io/badge/Platform-Android%20%7C%20Termux-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="Android" />
-</p>---
+# PyForge API
 
-Overview
+**A modular, test-driven REST API built with Starlette, engineered entirely on Android with Termux.**
 
-PyForge API is a modular Python backend application designed around clean separation of concerns, predictable HTTP behavior, automated testing, and maintainable code.
+<br />
 
-The project provides a RESTful API for managing items through a complete CRUD lifecycle, with flexible querying, sorting, pagination, JSON-based persistence, and standardized error responses.
+[![CI](https://img.shields.io/github/actions/workflow/status/mushtaqalfaqih/pyforge-api/tests.yml?branch=main&style=for-the-badge&label=CI)](https://github.com/mushtaqalfaqih/pyforge-api/actions)
+![Python](https://img.shields.io/badge/Python-3.12+-3776AB?style=for-the-badge&logo=python&logoColor=white)
+![Starlette](https://img.shields.io/badge/Starlette-ASGI-009688?style=for-the-badge)
+![Uvicorn](https://img.shields.io/badge/Uvicorn-Server-499848?style=for-the-badge)
+![Tests](https://img.shields.io/badge/Tests-21%20Passing-2ea44f?style=for-the-badge)
+![Android](https://img.shields.io/badge/Built%20on-Android%20%7C%20Termux-3DDC84?style=for-the-badge&logo=android&logoColor=white)
 
-It is developed and tested in a mobile-first environment using Android and Termux, demonstrating a practical approach to professional software engineering without depending on a traditional desktop development setup.
+<br />
 
-Engineering Philosophy:
+[Quick Start](#quick-start) &nbsp;•&nbsp; [Architecture](#architecture) &nbsp;•&nbsp; [API Reference](#api-reference) &nbsp;•&nbsp; [Testing](#testing) &nbsp;•&nbsp; [Roadmap](#roadmap)
 
-«Build with purpose. Design for maintainability. Test everything. Improve continuously.»
+</div>
 
 ---
 
-Table of Contents
+## Overview
 
-- "Overview" (#overview)
-- "Core Features" (#core-features)
-- "Technology Stack" (#technology-stack)
-- "Architecture" (#architecture)
-- "Project Structure" (#project-structure)
-- "API Reference" (#api-reference)
-- "Querying and Pagination" (#querying-and-pagination)
-- "Error Handling" (#error-handling)
-- "Data Persistence" (#data-persistence)
-- "Getting Started" (#getting-started)
-- "Testing" (#testing)
-- "Continuous Integration" (#continuous-integration)
-- "Development Principles" (#development-principles)
-- "Roadmap" (#roadmap)
-- "Author" (#author)
+**PyForge API** is a modular Python REST API for managing items through a complete CRUD lifecycle. It is designed around clean separation of concerns, predictable HTTP behavior, automated testing, and code that stays easy to maintain as it grows.
+
+Every request flows through well-defined layers, every error comes back in the same JSON shape, and every behavior is covered by tests that run automatically on each push.
+
+> [!NOTE]
+> The entire project is developed, tested, and versioned from a phone, using Android and Termux. No desktop required.
+
+> *"Build with purpose. Design for maintainability. Test everything. Improve continuously."*
 
 ---
 
-Core Features
+## Highlights
 
-- Modular Architecture: Separation of API routing, service logic, and application initialization.
-- Complete CRUD Operations: Create, retrieve, update, list, and delete resources.
-- Input Validation: Consistent handling of invalid request data.
-- Advanced Filtering: Filter items by category and search using query parameters.
-- Dynamic Sorting: Sort records by supported fields in ascending or descending order.
-- Pagination: Efficient result navigation using offset and limit.
-- JSON Persistence: Optional file-based storage across application restarts.
-- Standardized Errors: Consistent JSON error response structure.
-- Automated Testing: Unit and integration testing using Python's unittest framework.
-- Continuous Integration: Automated test execution through GitHub Actions.
-
----
-
-Technology Stack
-
-Technology| Purpose
-Python 3.14| Core programming language
-Starlette| ASGI web framework
-Uvicorn| ASGI application server
-unittest| Automated testing
-HTTPX| HTTP testing client
-Git| Version control
-GitHub Actions| Continuous integration
-JSON| Optional persistent storage
-Termux| Android development environment
+| | Feature | Details |
+|---|---|---|
+| 🧩 | **Modular architecture** | API, service, model, and application layers kept separate |
+| 🔁 | **Full CRUD** | Create, retrieve, update, list, and delete items |
+| ✅ | **Input validation** | `name` and `category` are required, non-empty strings |
+| 🔎 | **Search and filtering** | Case-insensitive search across names and categories, plus category filter |
+| ↕️ | **Sorting** | By `id`, `name`, or `category`, ascending or descending |
+| 📄 | **Pagination** | Offset and limit based |
+| 💾 | **Optional persistence** | JSON file storage enabled with one environment variable |
+| 🚨 | **Consistent errors** | One unified JSON error structure for every failure |
+| 🧪 | **Automated tests** | 21 unit and API tests with `unittest` |
+| ⚙️ | **Continuous integration** | GitHub Actions runs the suite on every push and pull request |
 
 ---
 
-Architecture
+## Quick Start
 
-PyForge API follows a modular, layered design intended to keep responsibilities separated and make future development easier.
+```bash
+# 1. Clone
+git clone https://github.com/mushtaqalfaqih/pyforge-api.git
+cd pyforge-api
 
-                 HTTP Request
-                      |
-                      v
-              +---------------+
-              |   API Layer   |
-              |  app/api/     |
-              +---------------+
-                      |
-                      v
-              +---------------+
-              | Service Layer |
-              | app/services/ |
-              +---------------+
-                      |
-                      v
-              +---------------+
-              | Storage Layer |
-              | JSON Storage  |
-              +---------------+
-                      |
-                      v
-                 HTTP Response
+# 2. Create and activate a virtual environment
+python -m venv .venv
+source .venv/bin/activate
 
-Architectural Responsibilities
+# 3. Install the project with development dependencies
+python -m pip install --upgrade pip
+python -m pip install -e ".[dev]"
 
-1. API Layer
+# 4. Run the server
+uvicorn app.main:app --host 127.0.0.1 --port 8000
+```
 
-Responsible for:
+Then try it:
 
-- HTTP routing and endpoint definitions.
-- Request handling.
-- Input validation.
-- HTTP status codes.
-- Response serialization.
+```bash
+curl http://127.0.0.1:8000/health
+```
 
-2. Service Layer
+```json
+{ "status": "ok" }
+```
 
-Responsible for:
-
-- Business rules.
-- Item management operations.
-- Data processing.
-- Separation of business logic from HTTP concerns.
-
-3. Application Layer
-
-Responsible for:
-
-- Application initialization.
-- Route registration.
-- ASGI application configuration.
+> [!TIP]
+> Requirements: **Python 3.12+**, **Git**, and **pip**.
 
 ---
 
-Project Structure
+## Architecture
 
+```mermaid
+flowchart LR
+    C([Client]) -->|HTTP request| A
+
+    subgraph PyForge API
+        A["API Layer<br/><sub>app/api</sub>"] --> S["Service Layer<br/><sub>app/services</sub>"]
+        S --> M["Model Layer<br/><sub>app/models</sub>"]
+        S <-.->|optional| J[("JSON file<br/><sub>PYFORGE_DATA_FILE</sub>")]
+    end
+
+    A -->|JSON response| C
+```
+
+| Layer | Responsibility |
+|---|---|
+| **API Layer** | HTTP routing, request handling, input validation, status codes, JSON responses |
+| **Service Layer** | Item management, filtering, sorting, pagination, and persistence |
+| **Model Layer** | Defines the item data structure |
+| **Application Layer** | Route registration, exception handling, and ASGI configuration |
+
+Business logic never touches HTTP details, and HTTP handlers never touch storage. That boundary is what keeps each part independently testable.
+
+### Project Structure
+
+```text
 pyforge-api/
-│
 ├── .github/
 │   └── workflows/
-│       └── ci.yml
-│
+│       └── tests.yml          # CI pipeline
 ├── app/
 │   ├── api/
-│   │   ├── health.py
-│   │   └── items.py
-│   │
+│   │   ├── health.py          # Root and health endpoints
+│   │   └── items.py           # Items endpoints
+│   ├── models/
+│   │   └── item.py            # Item data structure
 │   ├── services/
-│   │   └── items_service.py
-│   │
-│   └── main.py
-│
+│   │   └── items_service.py   # Business logic and persistence
+│   └── main.py                # Application entry point
 ├── tests/
-│   ├── test_api.py
-│   └── test_items_service.py
-│
+│   ├── __init__.py
+│   ├── test_api.py            # HTTP integration tests
+│   └── test_items_service.py  # Service-layer tests
 ├── .gitignore
+├── pyproject.toml
 └── README.md
+```
 
 ---
 
-API Reference
+## API Reference
 
-Base URL:
+**Base URL:** `http://127.0.0.1:8000`
 
-http://127.0.0.1:8000
+| Method | Endpoint | Description | Success | Errors |
+|:---:|---|---|:---:|:---:|
+| `GET` | `/` | Application information | `200` | |
+| `GET` | `/health` | Health check | `200` | |
+| `GET` | `/items` | List items | `200` | `400` |
+| `POST` | `/items` | Create an item | `201` | `400` |
+| `GET` | `/items/{item_id}` | Retrieve an item | `200` | `404` |
+| `PUT` | `/items/{item_id}` | Update an item | `200` | `400` `404` |
+| `DELETE` | `/items/{item_id}` | Delete an item | `204` | `404` |
 
-Method| Endpoint| Description| Status
-GET| "/"| Root service status| 200
-GET| "/health"| Health check| 200
-GET| "/items"| List items| 200 / 400
-POST| "/items"| Create an item| 201 / 400
-GET| "/items/{item_id}"| Retrieve an item| 200 / 404
-PUT| "/items/{item_id}"| Update an item| 200 / 400 / 404
-DELETE| "/items/{item_id}"| Delete an item| 204 / 404
+An item has three fields: `id`, `name`, and `category`. The `item_id` path parameter must be an integer.
 
-Example: Health Check
+<details>
+<summary><b>Create an item</b></summary>
 
-GET /health
+<br />
 
-Expected response:
+```bash
+curl -X POST http://127.0.0.1:8000/items \
+  -H "Content-Type: application/json" \
+  -d '{"name": "Advanced Python", "category": "programming"}'
+```
 
-{
-  "status": "ok"
-}
+Returns `201 Created` with the new item. Both `name` and `category` are required non-empty strings.
 
-Example: Create an Item
+</details>
 
-POST /items
-Content-Type: application/json
+<details>
+<summary><b>Retrieve an item</b></summary>
 
-{
-  "name": "Advanced Python",
-  "category": "programming"
-}
+<br />
 
-Example: Retrieve an Item
+```bash
+curl http://127.0.0.1:8000/items/1
+```
 
-GET /items/1
+</details>
 
-Example: Update an Item
+<details>
+<summary><b>Update an item</b></summary>
 
-PUT /items/1
-Content-Type: application/json
+<br />
 
-{
-  "name": "Professional Python",
-  "category": "backend"
-}
+```bash
+curl -X PUT http://127.0.0.1:8000/items/1 \
+  -H "Content-Type: application/json" \
+  -d '{"name": "Professional Python", "category": "backend"}'
+```
 
-Example: Delete an Item
+</details>
 
-DELETE /items/1
+<details>
+<summary><b>Delete an item</b></summary>
 
----
+<br />
 
-Querying, Sorting & Pagination
+```bash
+curl -X DELETE http://127.0.0.1:8000/items/1
+```
 
-The "GET /items" endpoint supports flexible data retrieval.
+A successful deletion returns `204 No Content` with an empty body.
 
-Parameter| Description
-"category"| Filter by category
-"q"| Search across item fields
-"sort_by"| Sort by "id", "name", or "category"
-"order"| Sorting direction: "asc" or "desc"
-"offset"| Number of records to skip
-"limit"| Maximum number of records
+</details>
 
-Combined Query Example
+### Querying, Sorting, and Pagination
 
+`GET /items` accepts the following query parameters, and they can be combined freely.
+
+| Parameter | Description | Default |
+|---|---|---|
+| `category` | Filter by category (case-insensitive) | no filter |
+| `q` | Search across item names and categories | no search |
+| `sort_by` | Sort field: `id`, `name`, or `category` | `id` |
+| `order` | Sort direction: `asc` or `desc` | `asc` |
+| `offset` | Number of results to skip | `0` |
+| `limit` | Maximum number of results to return | no limit |
+
+**Combined example**
+
+```bash
 curl "http://127.0.0.1:8000/items?category=python&q=Async&sort_by=id&order=desc&offset=0&limit=5"
+```
 
-Example response:
-
+```json
 {
   "items": [
     {
@@ -247,167 +234,137 @@ Example response:
   ],
   "count": 1
 }
+```
 
----
+> [!IMPORTANT]
+> `count` is the number of items **returned in this response**, after filtering and pagination. It is not the total number of items in storage.
 
-Error Handling
+Invalid sort fields, sort directions, or pagination values return `400 Bad Request`.
 
-PyForge API uses a unified JSON error structure.
+### Error Handling
 
-Example:
+Every error, from any endpoint, uses the same structure:
 
+```json
 {
   "error": {
     "status_code": 404,
-    "detail": "Not found"
+    "detail": "Item not found"
   }
 }
+```
 
-Supported Error Responses
-
-Status| Meaning
-400| Invalid request
-404| Resource not found
-500| Internal server error
+| Status | Meaning |
+|:---:|---|
+| `200` | Request completed successfully |
+| `201` | Resource created |
+| `204` | Resource deleted successfully |
+| `400` | Invalid request or input |
+| `404` | Resource not found |
 
 ---
 
-Data Persistence
+## Data Persistence
 
-PyForge API supports optional JSON-based persistence.
+By default, PyForge API starts with sample items and keeps all changes **in memory**.
 
-By default, the application can operate without persistent storage. To retain items across application restarts, configure the "PYFORGE_DATA_FILE" environment variable.
+To keep data across restarts, point the `PYFORGE_DATA_FILE` environment variable at a JSON file before starting the server:
 
-Example:
-
+```bash
 export PYFORGE_DATA_FILE=data/items.json
-
-Start the server:
-
 uvicorn app.main:app --host 127.0.0.1 --port 8000
+```
 
-The runtime data directory should remain excluded from version control.
+- If the file exists, the service loads its data.
+- If the file does not exist, the service initializes the default items and creates it.
+- Every create, update, and delete is saved to the file.
+
+> [!NOTE]
+> The `data/` directory is excluded from version control.
 
 ---
 
-Getting Started
+## Testing
 
-Prerequisites
-
-- Python 3.14 or compatible supported version.
-- Git.
-- pip.
-- Android with Termux, or another Python development environment.
-
-1. Clone the Repository
-
-git clone git@github.com:mushtaqalfaqih/pyforge-api.git
-cd pyforge-api
-
-2. Create a Virtual Environment
-
-python -m venv .venv
-
-Activate it:
-
-source .venv/bin/activate
-
-3. Install Dependencies
-
-Install the dependencies declared by the project:
-
-pip install -r requirements.txt
-
-If using a "pyproject.toml" installation configuration instead, follow its declared dependency instructions.
-
-4. Run the Application
-
-uvicorn app.main:app --host 127.0.0.1 --port 8000
-
-Application URL:
-
-http://127.0.0.1:8000
-
----
-
-Testing
-
-Testing is an essential part of the PyForge development workflow.
-
-The project uses Python's built-in "unittest" framework alongside HTTP integration testing.
-
-Run the complete test suite:
-
+```bash
+# Verbose
 python -m unittest discover -s tests -v
 
-Run tests in quiet mode:
-
+# Quiet
 python -m unittest discover -s tests -q
+```
 
-The current documented baseline is 21 passing tests.
-
----
-
-Continuous Integration
-
-GitHub Actions automatically executes the test suite when changes are pushed to the main branch or a pull request is opened, according to the configured workflow triggers.
-
-Workflow location:
-
-.github/workflows/ci.yml
-
-The CI pipeline helps maintain code quality by verifying that changes do not break existing functionality.
-
-CI Status: Check the badge at the top of this document.
+The suite contains **21 tests** covering both HTTP behavior (`tests/test_api.py`) and service logic (`tests/test_items_service.py`).
 
 ---
 
-Development Principles
+## Continuous Integration
 
-PyForge API is developed with the following engineering principles:
+GitHub Actions runs the full test suite whenever code is pushed to `main` or a pull request targets `main`. The workflow installs the project with its development dependencies, then runs the tests.
 
-- Separation of concerns.
-- Readable and maintainable code.
-- Explicit error handling.
-- Test-driven improvements.
-- Consistent API behavior.
-- Small, meaningful Git commits.
-- Documentation as part of development.
-- Continuous integration and verification.
+```text
+.github/workflows/tests.yml
+```
+
+Check the CI badge at the top of this page for the current status.
 
 ---
 
-Roadmap
+## Built on Android
 
-Planned areas for future development:
+PyForge API is proof that serious backend engineering does not need a traditional workstation. Everything here was written, tested, committed, and pushed from a phone using [Termux](https://termux.dev).
 
-- [ ] Expand service-layer test coverage.
-- [ ] Add additional API validation.
-- [ ] Introduce database integration.
-- [ ] Add PostgreSQL support.
-- [ ] Introduce authentication and authorization.
-- [ ] Add API versioning.
-- [ ] Improve automated testing and coverage reporting.
-- [ ] Add Docker support.
-- [ ] Improve CI/CD workflows.
+```bash
+pkg update && pkg install python git
+```
 
-Roadmap items represent future goals and are not necessarily implemented features.
+From there, follow the [Quick Start](#quick-start) exactly as on any other machine.
 
 ---
 
-Author
+## Roadmap
 
-Mushtaq Alfaqih
+> [!NOTE]
+> These are planned goals, not implemented features.
 
+- [ ] Expand service-layer test coverage
+- [ ] Add further API validation
+- [ ] Introduce database integration
+- [ ] Add PostgreSQL support
+- [ ] Add authentication and authorization
+- [ ] Add API versioning
+- [ ] Add coverage reporting
+- [ ] Add Docker support
+- [ ] Improve CI/CD workflows
+
+---
+
+## Development Principles
+
+- Separation of concerns
+- Readable, maintainable code
+- Explicit error handling
+- Test-driven improvements
+- Consistent API behavior
+- Small, meaningful Git commits
+- Documentation as part of development
+
+---
+
+## Author
+
+**Mushtaq Alfaqih**
 Python Backend Developer | Software Engineering Enthusiast
 
-- GitHub: "@mushtaqalfaqih" (https://github.com/mushtaqalfaqih)
-- Repository: "PyForge API" (https://github.com/mushtaqalfaqih/pyforge-api)
+[![GitHub](https://img.shields.io/badge/GitHub-@mushtaqalfaqih-181717?style=for-the-badge&logo=github)](https://github.com/mushtaqalfaqih)
+[![Repository](https://img.shields.io/badge/Repo-pyforge--api-0969DA?style=for-the-badge&logo=github)](https://github.com/mushtaqalfaqih/pyforge-api)
 
----
+<div align="center">
 
-<p align="center">
-  <strong>Built with Python. Driven by Engineering.</strong>
-  <br />
-  <sub>Build. Test. Refactor. Repeat.</sub>
-</p>
+<br />
+
+**Built with Python. Driven by Engineering.**
+<br />
+<sub>Build. Test. Refactor. Repeat.</sub>
+
+</div>
