@@ -2,13 +2,14 @@ name: Run Tests
 
 on:
   push:
-    branches: [ main ]
+    branches: [main]
   pull_request:
-    branches: [ main ]
+    branches: [main]
 
 jobs:
   test:
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -23,5 +24,5 @@ jobs:
           python -m pip install --upgrade pip
           pip install starlette uvicorn httpx
 
-      - name: Run unit tests
-        run: python -m unittest tests/test_api.py -v
+      - name: Run all tests
+        run: python -m unittest discover -s tests -v
